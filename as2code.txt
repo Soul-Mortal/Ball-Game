@@ -1,0 +1,136 @@
+package game;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.Random;
+
+public class CatchTheBallGame extends JFrame {
+
+    /**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+
+	public CatchTheBallGame() {
+        setTitle("Catch the Ball Game");
+        setSize(500, 700);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setResizable(false);
+        setLocationRelativeTo(null);
+
+        GamePanel panel = new GamePanel();
+        add(panel);
+
+        setVisible(true);
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(CatchTheBallGame::new);
+    }
+}
+
+// Game panel where everything is drawn
+class GamePanel extends JPanel implements ActionListener, KeyListener {
+
+    private Timer timer;
+    private int paddleX = 200;  // Paddle starting X
+    private final int paddleY = 650;
+    private final int paddleWidth = 100;
+    private final int paddleHeight = 20;
+
+    private int ballX, ballY;
+    private final int ballSize = 30;
+
+    private int score = 0;
+    private int lives = 3;
+
+    private final int SPEED = 5;
+    private boolean leftPressed = false;
+    private boolean rightPressed = false;
+
+    private Random random = new Random();
+
+    public GamePanel() {
+        setBackground(Color.BLACK);
+        setFocusable(true);
+        addKeyListener(this);
+
+        // Initial ball position
+        ballX = random.nextInt(470);
+        ballY = 0;
+
+        timer = new Timer(20, this);
+        timer.start();
+    }
+
+    @Override
+    public void paintComponent(Graphics g) {
+        super.paintComponent(g);
+
+        // Draw paddle
+        g.setColor(Color.BLUE);
+        g.fillRect(paddleX, paddleY, paddleWidth, paddleHeight);
+
+        // Draw ball
+        g.setColor(Color.RED);
+        g.fillOval(ballX, ballY, ballSize, ballSize);
+
+        // Draw score and lives
+        g.setColor(Color.WHITE);
+        g.setFont(new Font("Arial", Font.BOLD, 20));
+        g.drawString("Score: " + score, 10, 30);
+        g.drawString("Lives: " + lives, 400, 30);
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        // Move paddle
+        if (leftPressed && paddleX > 0) paddleX -= SPEED;
+        if (rightPressed && paddleX < getWidth() - paddleWidth) paddleX += SPEED;
+
+        // Move ball
+        ballY += 5;
+
+        // Check collision with paddle
+        if (ballY + ballSize >= paddleY && ballY + ballSize <= paddleY + paddleHeight &&
+            ballX + ballSize >= paddleX && ballX <= paddleX + paddleWidth) {
+            score++;
+            resetBall();
+        }
+
+        // Missed the ball
+        if (ballY > getHeight()) {
+            lives--;
+            resetBall();
+            if (lives <= 0) {
+                timer.stop();
+                JOptionPane.showMessageDialog(this, "Game Over!\nYour Score: " + score);
+                System.exit(0);
+            }
+        }
+
+        repaint();
+    }
+
+    private void resetBall() {
+        ballX = random.nextInt(getWidth() - ballSize);
+        ballY = 0;
+    }
+
+    // KeyListener methods
+    @Override
+    public void keyPressed(KeyEvent e) {
+        if (e.getKeyCode() == KeyEvent.VK_LEFT) leftPressed = true;
+        if (e.getKeyCode() == KeyEvent.VK_RIGHT) rightPressed = true;
+    }
+
+    @Override
+    public void keyReleased(KeyEvent e) {
+        if (e.getKeyCode() == KeyEvent.VK_LEFT) leftPressed = false;
+        if (e.getKeyCode() == KeyEvent.VK_RIGHT) rightPressed = false;
+    }
+
+    @Override
+    public void keyTyped(KeyEvent e) {}
+}

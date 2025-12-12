@@ -1,0 +1,135 @@
+Program Overview
+
+This Java program creates a simple Snake game where the player controls a snake on a grid. The snake moves continuously, grows in size when it eats apples, and the game ends if the snake collides with itself or the walls.
+
+Key Components
+1. Main Class: CatchTheBallGame
+
+Extends JFrame, which is the main window of the game.
+
+Sets up the window:
+
+Title: "Snake Game" (note: the class is called CatchTheBallGame, but the title says Snake Game).
+
+Size: 600x600 pixels.
+
+Non-resizable.
+
+Adds a GamePanel (the game area) to the frame.
+
+Centers the window and makes it visible.
+
+The main method launches the game on the Swing event thread.
+
+⚠️ Bug/Typo: In main, you call SnakeGame::new, but the class is named CatchTheBallGame. This will cause a compilation error. It should be:
+
+SwingUtilities.invokeLater(CatchTheBallGame::new);
+
+2. GamePanel Class
+
+Extends JPanel and implements ActionListener & KeyListener to handle game logic and keyboard input.
+
+Responsible for:
+
+Drawing the snake and apple.
+
+Handling movement and collisions.
+
+Keeping score.
+
+Game Mechanics
+Constants
+
+UNIT_SIZE = 25: size of one square on the grid.
+
+SCREEN_WIDTH & SCREEN_HEIGHT = 600: size of the game area.
+
+GAME_UNITS: total number of grid squares.
+
+Snake State
+
+x[] and y[]: arrays storing coordinates of each snake segment.
+
+bodyParts: initial length of the snake.
+
+applesEaten: score counter.
+
+direction: snake’s current movement direction (U, D, L, R).
+
+running: boolean indicating if the game is ongoing.
+
+Apple
+
+Randomly placed on the grid using Random.
+
+If the snake's head collides with the apple, it grows by one unit and the score increases.
+
+Key Methods
+
+startGame()
+
+Initializes the first apple.
+
+Starts the game loop using a Timer.
+
+draw(Graphics g)
+
+Draws:
+
+Red apple.
+
+Green snake (head brighter than body).
+
+Score in the top-left corner.
+
+If the game is over, calls gameOver(g).
+
+move()
+
+Moves each segment to the previous segment’s position.
+
+Moves the head in the current direction.
+
+checkApple()
+
+Checks if the snake eats the apple and updates the score and snake size.
+
+checkCollisions()
+
+Checks if the snake hits itself or the wall.
+
+Stops the game if a collision occurs.
+
+gameOver(Graphics g)
+
+Displays "Game Over" and final score in the center.
+
+User Input
+
+Uses arrow keys to change direction.
+
+Prevents the snake from reversing directly (e.g., going right → left).
+
+Game Loop
+
+Implemented with a Timer firing every 100 ms.
+
+On each tick:
+
+Move the snake.
+
+Check for apple collisions.
+
+Check for wall/self collisions.
+
+Repaint the panel.
+
+Visual Design
+
+Black background.
+
+Red apples.
+
+Snake head: bright green, body: darker green.
+
+Score in white text.
